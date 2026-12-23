@@ -11,5 +11,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
       - name: MIDI regression tests
         run: bash tests/run.sh
+      - name: Reuse the debug signing key for updates
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: simple-midi-debug-v1
+      - run: gradle :app:assembleDebug --stacktrace
+      - run: cp app/build/outputs/apk/debug/app-debug.apk SimpleMIDIEditor-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SimpleMIDIEditor
+          path: SimpleMIDIEditor-debug.apk
+          if-no-files-found: error
