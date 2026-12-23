@@ -346,10 +346,10 @@ public final class MainActivity extends Activity {
         if (lane.channel==9) {laneMenu(lane);return;}
         chooseInstrument(lane,lane.channel);
     }
-    void chooseInstrument(Lane lane,int ch) {
+    AlertDialog chooseInstrument(Lane lane,int ch) {
         String[] names=new String[128];
         for (int i=0;i<128;i++) names[i]=(i+1)+"   "+Instruments.GM[i];
-        dialog("General MIDI  ·  "+(ch+1)).setSingleChoiceItems(names,lane==null?-1:lane.program,(d,i)->{
+        return dialog("General MIDI  ·  "+(ch+1)).setSingleChoiceItems(names,lane==null?-1:lane.program,(d,i)->{
             d.dismiss();
             Runnable apply=()->{
                 edit();

@@ -11,6 +11,9 @@ android {
         versionName '0.1.0'
         testInstrumentationRunner 'io.github.knowsbetteralex.midi.SmokeTest'
     }
+    if (System.getenv('GITHUB_ACTIONS') == 'true') {
+        signingConfigs.debug.storeFile = rootProject.file('ci-debug.keystore')
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

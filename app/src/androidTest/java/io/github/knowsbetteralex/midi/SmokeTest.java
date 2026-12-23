@@ -13,6 +13,7 @@ import static io.github.knowsbetteralex.midi.Song.*;
 // Standalone instrumentation. No third-party test runner is required.
 public final class SmokeTest extends Instrumentation {
     private MainActivity a;
+    private AlertDialog programs;
     private Throwable failure;
     @Override public void onCreate(Bundle args) {super.onCreate(args); start();}
     private void check(boolean ok,String name) {
@@ -118,6 +119,15 @@ public final class SmokeTest extends Instrumentation {
                 check(a.transport.active() && a.cursor>0,"MIDI playback and playhead");
                 a.transport.stop(true);
                 a.showRack();
+                programs=a.chooseInstrument(a.song.find(0),0);
+            });
+            ui(()->{
+                android.widget.ListView choices=programs.getListView();
+                check(choices.getCount()==128,"General MIDI program list");
+                choices.performItemClick(choices.getChildAt(4),4,4);
+            });
+            ui(()->{
+                check(a.song.find(0).program==4,"Select electric piano");
                 a.finish();
             });
             result.putString("stream","MIDI_SMOKE_OK\n");

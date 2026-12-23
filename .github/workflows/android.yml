@@ -19,8 +19,15 @@ jobs:
       - name: Reuse the debug signing key for updates
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: simple-midi-debug-v1
+          path: ci-debug.keystore
+          key: simple-midi-debug-v2
+      - name: Create a debug keystore on cache miss
+        run: |
+          if [ ! -f ci-debug.keystore ]; then
+            keytool -genkeypair -keystore ci-debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
       - run: cp app/build/outputs/apk/debug/app-debug.apk SimpleMIDIEditor-debug.apk
       - uses: actions/upload-artifact@v4
