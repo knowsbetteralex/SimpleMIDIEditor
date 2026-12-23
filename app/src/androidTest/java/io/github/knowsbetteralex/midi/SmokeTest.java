@@ -1,6 +1,9 @@
 package io.github.knowsbetteralex.midi;
 
 import android.app.*;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import java.io.*;
 import android.content.*;
 import android.os.*;
 import android.util.Log;
@@ -22,6 +25,14 @@ public final class SmokeTest extends Instrumentation {
         });
         if (failure!=null) throw new AssertionError(failure);
         waitForIdleSync();
+    }
+    private void capture(String file) {
+        Bitmap image=Bitmap.createBitmap(a.root.getWidth(),a.root.getHeight(),Bitmap.Config.ARGB_8888);
+        a.root.draw(new Canvas(image));
+        try (FileOutputStream stream=a.openFileOutput(file,Context.MODE_PRIVATE)) {
+            image.compress(Bitmap.CompressFormat.PNG,100,stream);
+        } catch (IOException e) {throw new AssertionError(e);}
+        finally {image.recycle();}
     }
     private void send(View target,int kind,float x,float y) {
         long t=SystemClock.uptimeMillis();
@@ -62,6 +73,7 @@ public final class SmokeTest extends Instrumentation {
                 check(a.rack.getChildCount()==5,"Channel Rack");
                 View row=a.rack.getChildAt(1);
                 check(row.getWidth()>a.dp(250),"Rack layout");
+                capture("ChannelRack.png");
                 tap(row,row.getWidth()*.8f,row.getHeight()/2f);
             });
             ui(()->{
@@ -70,6 +82,11 @@ public final class SmokeTest extends Instrumentation {
                 float x=r.x(150),y=r.y(64)+r.row*.5f;
                 tap(r,x,y);
                 check(r.selected!=null && r.selected.pitch==64,"Select");
+            });
+            ui(()->{
+                PianoRoll r=a.roll;
+                float x=r.x(150),y=r.y(64)+r.row*.5f;
+                capture("PianoRoll.png");
                 drag(x,y,r.beat*.25f,-r.row);
                 check(r.selected.start==120 && r.selected.pitch==65,"Move");
                 drag(r.x(r.selected.end())-a.dp(3),y-r.row,r.beat*.25f,0);

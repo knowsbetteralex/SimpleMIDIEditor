@@ -237,7 +237,6 @@ public final class MainActivity extends Activity {
     }
     void changed() {
         dirty=true;
-        
         extent=song.patternEnd();
         cursor=Math.min(cursor,extent);
         refresh();
@@ -310,8 +309,7 @@ public final class MainActivity extends Activity {
             if (!roll.valid(edited,n)) throw new IllegalArgumentException();
             roll.put(edited,n);
             roll.follow(edited.start);
-            if (roll.y(edited.pitch)<roll.ruler || roll.y(edited.pitch)>roll.getHeight()-roll.row)
-                roll.top=Math.min(127,edited.pitch+3);
+            roll.reveal(edited.pitch);
         });
     }
     void setTempo() {

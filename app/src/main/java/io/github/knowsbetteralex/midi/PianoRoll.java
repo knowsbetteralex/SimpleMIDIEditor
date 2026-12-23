@@ -58,6 +58,13 @@ final class PianoRoll extends View {
         } else if (oh>0) top+=(h-oh)/(2*row);
         bound();
     }
+    void reveal(int pitch) {
+        if (y(pitch)<ruler || y(pitch)>getHeight()-row) {
+            top=pitch+(heightRows()-1)/2;
+            bound();
+            invalidate();
+        }
+    }
     void follow(int tick) {
         if (x(tick)>getWidth()-6*d || x(tick)<keys) {
             left=tick/(float)ppq()-.08f*visible();
@@ -138,12 +145,15 @@ final class PianoRoll extends View {
         }
     }
     private Note find(float px,int pitch) {
-        if (selected!=null && selected.pitch==pitch && px>=x(selected.start)-2*d && px<=x(selected.end())+11*d)
+        if (selected!=null && selected.pitch==pitch && px>=x(selected.start) && px<x(selected.end()))
             return selected;
         for (int i=lane.notes.size()-1;i>=0;i--) {
             Note n=lane.notes.get(i);
             if (pitch==n.pitch && px>=x(n.start) && px<=max(x(n.start)+3*d,x(n.end()))) return n;
         }
+        // An extended target lets short notes be resized without hiding a neighbour.
+        if (selected!=null && pitch==selected.pitch && px>=x(selected.end()) && px<=x(selected.end())+9*d)
+            return selected;
         return null;
     }
     boolean valid(Note n,Note ignore) {
