@@ -70,7 +70,10 @@ public final class SmokeTest extends Instrumentation {
             Intent intent=new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             a=(MainActivity)startActivitySync(intent);
             waitForIdleSync();
+            long ready=SystemClock.elapsedRealtime()+5000;
+            while (!a.hasWindowFocus() && SystemClock.elapsedRealtime()<ready) SystemClock.sleep(100);
             ui(()->{
+                check(a.root.isAttachedToWindow() && a.hasWindowFocus(),"Activity ready");
                 check(a.rack.getChildCount()==5,"Channel Rack");
                 View row=a.rack.getChildAt(1);
                 check(row.getWidth()>a.dp(250),"Rack layout");
@@ -114,15 +117,24 @@ public final class SmokeTest extends Instrumentation {
                 check(r.beat>before*1.4 && r.lane.notes.size()==count+1,"Pinch without insert");
                 a.transport.play();
             });
-            SystemClock.sleep(1600);
+            // MediaPlayer prepares asynchronously. A cold emulator can take several seconds.
+            long deadline=SystemClock.elapsedRealtime()+8000;
+            boolean[] started={false};
+            while (!started[0] && SystemClock.elapsedRealtime()<deadline) {
+                SystemClock.sleep(100);
+                ui(()->started[0]=a.transport.active() && a.cursor>0);
+            }
             ui(()->{
-                check(a.transport.active() && a.cursor>0,"MIDI playback and playhead");
+                Log.i("SimpleMIDI","active="+a.transport.active()+", tick="+a.cursor+", focused="+a.hasWindowFocus());
+                check(started[0],"MIDI playback and playhead");
                 a.transport.stop(true);
                 a.showRack();
                 programs=a.chooseInstrument(a.song.find(0),0);
             });
             ui(()->{
+                check(!a.isDestroyed() && programs.isShowing(),"Instrument dialog is open");
                 android.widget.ListView choices=programs.getListView();
+                check(choices.isAttachedToWindow(),"Instrument list attached");
                 check(choices.getCount()==128,"General MIDI program list");
                 choices.performItemClick(choices.getChildAt(4),4,4);
             });
