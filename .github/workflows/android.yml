@@ -21,10 +21,25 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: simple-midi-debug-v1
-      - run: gradle :app:assembleDebug --stacktrace
+      - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
       - run: cp app/build/outputs/apk/debug/app-debug.apk SimpleMIDIEditor-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: SimpleMIDIEditor
           path: SimpleMIDIEditor-debug.apk
           if-no-files-found: error
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test editor gestures and playback on Android 13
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: default
+          profile: pixel_4
+          disable-animations: true
+          script: bash tests/device.sh

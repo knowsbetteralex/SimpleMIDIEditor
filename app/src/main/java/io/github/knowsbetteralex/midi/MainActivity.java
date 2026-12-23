@@ -34,7 +34,6 @@ public final class MainActivity extends Activity {
     PianoRoll roll;
     Glyph play,repeat,undoButton,redoButton;
     TextView tempo,position;
-    int revision;
     int dp(float v) { return Math.round(v*getResources().getDisplayMetrics().density); }
     int divisions() {return steps[grid];}
     int step() {return Math.max(1,Math.round(song.ppq/(float)divisions()));}
@@ -183,7 +182,7 @@ public final class MainActivity extends Activity {
             text(bottom,"Тени",13,ghost?GREEN:HINT,68,()->{ghost=!ghost;roll.invalidate();noteBar();});
             text(bottom,"Каналы",13,INK,85,this::channelList);
         } else {
-            text(bottom,Instruments.label(n.pitch,roll.lane.channel)+"   ·   "+n.length+" t",14,SELECT,0,this::editNote);
+            text(bottom,Instruments.label(n.pitch,roll.lane.channel==9)+"   ·   "+n.length+" t",14,SELECT,0,this::editNote);
             text(bottom,"Vel "+n.velocity,13,INK,70,this::editNote);
             icon(bottom,"copy","Копировать",40,()->{
                 Note copy=n.copy();copy.start=n.end();roll.put(copy,null);
@@ -238,7 +237,7 @@ public final class MainActivity extends Activity {
     }
     void changed() {
         dirty=true;
-        revision++;
+        
         extent=song.patternEnd();
         cursor=Math.min(cursor,extent);
         refresh();
@@ -403,7 +402,7 @@ public final class MainActivity extends Activity {
     }
     void replace(Song next,String name) {
         transport.stop(true);
-        song=next;title=name;dirty=false;revision++;
+        song=next;title=name;dirty=false;
         extent=song.patternEnd();
         undo.clear();redo.clear();showRack();
         checkpoint();

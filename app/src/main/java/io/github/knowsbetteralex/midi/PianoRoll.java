@@ -188,7 +188,7 @@ final class PianoRoll extends View {
         else if (hit!=selected) mode=Mode.NOTE;
         else {
             original=hit.copy();
-            float handle=min(15*d,(x(hit.end())-x(hit.start()))*.40f);
+            float handle=min(15*d,(x(hit.end())-x(hit.start))*.40f);
             mode=downX>=x(hit.end())-handle ? Mode.RESIZE:Mode.MOVE;
         }
     }
